@@ -1,0 +1,52 @@
+project:
+  name: "cross-sectional-signal-stacking"
+  random_seed: 42
+
+data:
+  tickers: [
+    "AAPL", "ABBV", "ABT", "ACN", "ADBE", "AIG", "AMD", "AMGN", "AMT", "AMZN",
+    "AVGO", "AXP", "BA", "BAC", "BK", "BKNG", "BLK", "BMY", "BRK-B", "BSX",
+    "C", "CAT", "CHTR", "CL", "CMCSA", "COF", "COP", "COST", "CRM", "CSCO",
+    "CVS", "CVX", "DE", "DHR", "DIS", "DUK", "EMR", "EOG", "ETN", "F",
+    "FDX", "GD", "GE", "GILD", "GM", "GOOGL", "GS", "HD", "HON", "IBM",
+    "INTC", "INTU", "ISRG", "JNJ", "JPM", "KHC", "KMI", "KO", "LIN", "LLY",
+    "LMT", "LOW", "MA", "MCD", "MDLZ", "MDT", "MET", "META", "MMM", "MO",
+    "MRK", "MS", "MSFT", "NEE", "NFLX", "NKE", "NVDA", "ORCL", "PEP", "PFE",
+    "PG", "PLTR", "PM", "PYPL", "QCOM", "RTX", "SBUX", "SO", "SPG", "T",
+    "TGT", "TMO", "TMUS", "TSLA", "TXN", "UNH", "UNP", "USB", "V", "VZ",
+    "WFC", "WMT", "XOM"
+  ]
+  start_date: "2015-01-01"
+  end_date: "2026-12-11"
+  interval: "1d"
+  max_missing_pct: 0.10 #if a serie is missing for more than 10 % in the considered period, I drop the serie to not invalidate rank and convariance cross sectional
+  ffill_limit: 2 #numbers of consecutives days I can fill the series with the preceding values
+  forward_horizon: 1 #defining the target horizon, which mean that "I want to predict the price of the very next day"
+
+preprocessing:
+  winsor_limits: [0.01, 0.99]
+  method: "zscore"
+
+signals:
+  momentum:
+    lookback: 252
+    skip_recent: 21
+  reversal:
+    lookback: 5
+  low_volatility:
+    lookback: 60
+  volume_shock:
+    lookback: 20
+
+evaluation:
+  decay_horizons: [1, 2, 5, 10, 20]
+
+stacking:
+  training_window: 252
+  rebalance_freq: 21
+  ridge_alphas: [100.0, 1000.0, 10000.0]
+
+backtest:
+  execution_lag: 1
+  cost_bps_grid: [0, 5, 10, 15]
+  annualization_factor: 252

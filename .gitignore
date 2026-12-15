@@ -1,0 +1,22 @@
+# Ambienti virtuali e cache Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Dati grezzi e processati (troppo pesanti per Git)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Variabili d'ambiente e IDE
+.env
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,35 @@
+cross-sectional-signal-stacking/
+│
+├── config/
+│   └── config.yaml                 # Parametri globali: universo titoli, date, finestre rolling, costi (bps)
+│
+├── data/                           # Ignorata da Git (.gitignore) tranne eventuali file sample
+│   ├── raw/                        # Dati grezzi scaricati (es. parquet da yfinance)
+│   └── processed/                  # Dataset puliti, allineati e pronti per i segnali
+│
+├── src/                            # Codice sorgente Python modulare
+│   ├── __init__.py
+│   ├── data_loader.py              # Download, pulizia, gestione missing values e calcolo forward returns
+│   ├── preprocessing.py            # Winsorization, z-score cross-sectional, rank-normalization, ortogonalizzazione
+│   ├── signals.py                  # Generazione dei singoli alpha signals (Momentum, Reversal, Low-Vol, Liquidity)
+│   ├── evaluation.py               # Calcolo Information Coefficient (IC), Rank IC, ICIR e signal decay
+│   ├── stacking.py                 # Meta-modelli: Equal Weight, IC-Weighted, Ridge Walk-Forward, LightGBM
+│   ├── backtester.py               # Costruzione portafoglio dollar-neutral, calcolo turnover e costi di transazione
+│   └── metrics.py                  # Calcolo metriche di performance (Sharpe, Sortino, Max Drawdown, Calmar)
+│
+├── notebooks/
+│   ├── 01_signal_research.ipynb    # Analisi esplorativa: IC dei singoli segnali, decay e matrice di correlazione
+│   └── 02_stacking_results.ipynb   # Risultati finali out-of-sample, confronto stacker e sensitività ai costi
+│
+├── tests/                          # Unit test per dimostrare assenza di look-ahead bias
+│   ├── __init__.py
+│   ├── test_preprocessing.py       # Verifica che la normalizzazione sia strettamente cross-sectional (no leakage temporale)
+│   └── test_backtester.py          # Verifica corretta applicazione dei lag temporali tra segnale e rendimento
+│
+├── reports/
+│   └── figures/                    # Grafici esportati ad alta risoluzione (equity curves, pesi dinamici, drawdown)
+│
+├── .gitignore                      # Esclude data/, __pycache__/, .ipynb_checkpoints/, .env
+├── pyproject.toml                  # Configurazione dipendenze, linter (ruff/black) e metadata del progetto
+├── requirements.txt                # Dipendenze bloccate per riproducibilità immediata
+└── README.md                       # Research note completa: metodologia, risultati chiave, limiti (es. survivorship bias)
