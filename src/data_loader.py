@@ -29,18 +29,38 @@ def download_raw_ohlcv(tickers: list[str], start_date: str, end_date: str, inter
     return df_raw
 
 
-def clean_market_data(tickers: pd.DataFrame, ffill_limit: int = 2, max_missing_pct: float = 0.10) -> pd.DataFrame:
-    for ticker in tickers.index.get_level_values(1).tolist(): #substitute with the number of tickers in datafrtame
-        total_count
-        null_values
-        perc_null_over_total = null_values/total_count
-        if perc_null_over_total > max_missing_pct:
-            drop_ticker
-        else:
-            tickers.ffill(ticker,limit=ffill_limit)
-    return tickers
+def clean_market_data(df_raw: pd.DataFrame, ffill_limit: int = 2, max_missing_pct: float = 0.10) -> pd.DataFrame:
+    df = df_raw.copy()
+
+    # 1. Calcola la % di NaN sul prezzo di chiusura per ciascun ticker (vettorizzato)
+    missing_pct = df["Close"].groupby(level="Ticker").apply(lambda s: s.isna().mean())
+    valid_tickers = missing_pct[missing_pct <= max_missing_pct].index.tolist()
+
+    # 2. Filtra solo i ticker validi mantenendo il MultiIndex (Date, Ticker) ordinato
+    df = df.loc[(slice(None), valid_tickers), :].sort_index()
+
+    # 3. Forward-fill limitato rigorosamente per singolo titolo (zero look-ahead bias)
+    cols_to_fill = ["Open", "High", "Low", "Close", "Volume"]
+    df[cols_to_fill] = df.groupby(level="Ticker")[cols_to_fill].ffill(limit=ffill_limit)
+
+    return df
 
 
-def compute_forward_returns(df: pd.DataFrame, horizon: int = 1) -> pd.DataFrame:
+idx = pd.MultiIndex.from_product(
+    [pd.date_range("2024-01-01", periods=4), ["AAPL", "BAD"]],
+    names=["Date", "Ticker"]
+)
+test_df = pd.DataFrame({
+    "Open":   [100.0, 50.0, None, None, None, None, 103.0, None],
+    "High":   [101.0, 51.0, None, None, None, None, 104.0, None],
+    "Low":    [99.0,  49.0, None, None, None, None, 102.0, None],
+    "Close":  [100.0, 50.0, None, None, None, None, 103.0, None],
+    "Volume": [1000,  500,  None, None, None, None, 1200,  None],
+}, index=idx)
 
-def load_or_fetch_market_data(data_cfg: dict, raw_path: str | Path, processed_path: str | Path, force_download: bool = False) -> pd.DataFrame:
+print(test_df)
+print(clean_market_data(test_df, ffill_limit=2, max_missing_pct=0.50))
+
+#def compute_forward_returns(df: pd.DataFrame, horizon: int = 1) -> pd.DataFrame:
+#
+#def load_or_fetch_market_data(data_cfg: dict, raw_path: str | Path, processed_path: str | Path, force_download: bool = False) -> pd.DataFrame:
